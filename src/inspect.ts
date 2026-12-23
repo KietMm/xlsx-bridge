@@ -26,7 +26,7 @@ export interface Report {
   version: string
 }
 
-export const BRIDGE_VERSION = '0.1.0'
+export const BRIDGE_VERSION = '0.1.1'
 
 const BLOCKING_FEATURE: Record<string, string> = {
   ENCRYPTED: 'encrypted',

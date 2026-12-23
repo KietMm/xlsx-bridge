@@ -1,6 +1,6 @@
 {
   "name": "xlsx-bridge",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Open .xlsx files in Univer and save by patching the original file, so charts, pivots, macros and everything else you did not edit survive.",
   "keywords": [
     "xlsx",

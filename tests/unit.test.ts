@@ -179,3 +179,13 @@ it('BRIDGE_VERSION, package.json and CHANGELOG agree', () => {
   expect(read('CHANGELOG.md')).toContain(`## ${BRIDGE_VERSION} - `)
   expect(read('README.md')).toContain(`/v${BRIDGE_VERSION}/xlsx-bridge-${BRIDGE_VERSION}.tgz`)
 })
+
+it('LET / LAMBDA parameters are prefixed only inside their own call', () => {
+  expect(toFile('LET(x,1,x)+SUM(x)')).toBe('_xlfn.LET(_xlpm.x,1,_xlpm.x)+SUM(x)')
+  expect(toFile('LET(f,LAMBDA(x,x*2),f(3))+x')).toBe('_xlfn.LET(_xlpm.f,_xlfn.LAMBDA(_xlpm.x,_xlpm.x*2),_xlpm.f(3))+x')
+})
+
+it("drops the text colour Univer's editor adds to runs", () => {
+  const p = { body: { dataStream: 'ab\r\n', textRuns: [{ st: 0, ed: 1, ts: { bl: 1, cl: { rgb: '#1b1c1f' } } }, { st: 1, ed: 2, ts: { cl: { rgb: '#1B1C1F' } } }] } }
+  expect(fromDoc(p)?.runs).toEqual([{ text: 'a', style: { bl: 1 } }, { text: 'b', style: {} }])
+})

@@ -202,8 +202,8 @@ export function toFile(formula: string): string {
     t.splice(start, i - start + 1, ...rep)
     i = start + rep.length - 1
   }
-  // LET / LAMBDA parameter names
-  const params = new Set<string>()
+  // LET / LAMBDA parameter names, valid only inside their own call
+  const isParam = new Set<Tok>()
   for (let i = 0; i < t.length; i++) {
     const x = t[i]!
     if (x.k !== 'word' || !isCall(t, i)) continue
@@ -212,19 +212,21 @@ export function toFile(formula: string): string {
     const close = matchingParen(t, i + 1)
     if (close < 0) continue
     const args = callArgs(t, i + 1, close)
+    const params = new Set<string>()
     args.slice(0, -1).forEach(([a, b], k) => {
       if (name === 'LET' && k % 2 === 1) return
       const words = t.slice(a, b).filter((y) => y.k !== 'ws')
       if (words.length === 1 && words[0]!.k === 'word') params.add(stripPrefixes(words[0]!.v).toUpperCase())
     })
+    for (let j = i + 2; j < close; j++) if (t[j]!.k === 'word' && params.has(t[j]!.v.toUpperCase()) && !isP(t[j - 1], '!')) isParam.add(t[j]!)
   }
   for (let i = 0; i < t.length; i++) {
     const x = t[i]!
     if (x.k !== 'word' || /^_xl(fn|ws|pm)\./i.test(x.v)) continue
     const upper = x.v.toUpperCase()
-    if (isCall(t, i) && XLWS_FUNCS.has(upper)) x.v = `_xlfn._xlws.${x.v}`
+    if (isParam.has(x)) x.v = `_xlpm.${x.v}`
+    else if (isCall(t, i) && XLWS_FUNCS.has(upper)) x.v = `_xlfn._xlws.${x.v}`
     else if (isCall(t, i) && XLFN_FUNCS.has(upper)) x.v = `_xlfn.${x.v}`
-    else if (params.has(upper) && !isP(t[i - 1], '!')) x.v = `_xlpm.${x.v}`
   }
   return render(t)
 }

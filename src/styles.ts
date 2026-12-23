@@ -319,6 +319,12 @@ export class Styles {
   }
 }
 
+/**
+ * Text colour Univer's cell editor writes into every cell the user types in
+ * (its theme default). Nobody picked it, so it must not end up in the file.
+ */
+export const UNIVER_DEFAULT_TEXT = '#1B1C1F'
+
 /** Keep only modelled keys, drop defaults, normalise colours — so styles compare. */
 export function normalizeStyle(v: unknown): Style {
   const out: Style = {}
@@ -457,6 +463,7 @@ export class StyleWriter {
   /** xf index rendering the normalised `style`, derived from the cell's original xf. */
   xfFor(style: Style, baseXf: number): number {
     if (!this.base.xfs[baseXf]) baseXf = 0
+    if (normColor(style.cl) === UNIVER_DEFAULT_TEXT) style = { ...style, cl: this.baseNorm[baseXf]!.cl }
     const key = canon(style)
     if (this.baseCanon[baseXf] === key) return baseXf
     const cacheKey = `${baseXf}|${key}`

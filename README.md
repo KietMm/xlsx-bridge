@@ -15,7 +15,7 @@ Most libraries parse a workbook into their own model and write a new file from i
 Not on npm yet. Install a [released version](https://github.com/KietMm/xlsx-bridge/releases); the package is already built, so this works with npm, pnpm and yarn:
 
 ```sh
-npm install https://github.com/KietMm/xlsx-bridge/releases/download/v0.1.0/xlsx-bridge-0.1.0.tgz
+npm install https://github.com/KietMm/xlsx-bridge/releases/download/v0.1.1/xlsx-bridge-0.1.1.tgz
 ```
 
 For the latest unreleased code, use `npm install github:KietMm/xlsx-bridge`. That builds on install, which pnpm blocks for git dependencies unless you allow it.
@@ -34,7 +34,7 @@ if (report.blocked) {
   // cannot be edited; report.reason says why
 }
 
-const { data } = toUniver(original) // throws BridgeError if the file cannot be read
+const { data, definedNames } = toUniver(original) // throws BridgeError if the file cannot be read
 const workbook = univerAPI.createWorkbook(data)
 
 // later
@@ -51,9 +51,26 @@ try {
 | `toUniver(bytes, limits?)` | `{ data, definedNames, report }` |
 | `fromUniver(original, snapshot, { limits }?)` | the saved file as `Uint8Array` |
 
-After a save, use the returned bytes as `original` for the next one and load them again with `toUniver`.
+`fromUniver` compares the snapshot with the file it was loaded from. So while the same workbook stays open, keep passing the same `original`, also for the second and third save. Switch to the saved bytes only when you load them again with `toUniver`.
 
-**Your UI must enforce `report.structureLocked`.** When it is true, disable inserting and deleting rows and columns. In a snapshot these look like ordinary cell edits, so `fromUniver` cannot detect them, and charts, tables or conditional formats would then point at the wrong cells.
+`toUniver` returns defined names separately. To make formulas that use them work in Univer, add them as a resource before `createWorkbook`:
+
+```ts
+data.resources = [
+  ...(data.resources ?? []),
+  { name: 'SHEET_DEFINED_NAME_PLUGIN', data: JSON.stringify(Object.fromEntries(definedNames.map((n) => [n.id, n]))) },
+]
+```
+
+**Your UI must enforce `report.structureLocked`.** When it is true, disable inserting and deleting rows and columns. In a snapshot these look like ordinary cell edits, so `fromUniver` cannot detect them, and charts, tables or conditional formats would then point at the wrong cells. Cancelling the commands covers menus and shortcuts:
+
+```ts
+univerAPI.addEvent(univerAPI.Event.BeforeCommandExecute, (e) => {
+  if (report.structureLocked && /^sheet\.command\.(insert|remove|delete|append|move)-(multi-)?(row|col|range)/.test(e.id)) e.cancel = true
+})
+```
+
+Changes that Univer keeps outside the cells are not written to the file either: defined names, sheet and range protection, banded theme styles. Block `*-defined-name`, `*protection*` and `*range-theme-style` commands the same way if your users can reach them.
 
 Run the same `inspect` on your server before accepting an upload. [`examples/app-adapter.ts`](examples/app-adapter.ts) shows a small guard that answers 422.
 
@@ -126,7 +143,7 @@ On 2026-12-22, 1,376 files (2 generated, 1,042 from XlsxWriter, 332 from Apache 
 ## Known limitations
 
 - Row and column insert/delete must be blocked by your UI when `structureLocked` is true (see above).
-- Changes to defined names, zoom and right-to-left are not saved.
+- Changes to defined names, protection, banded theme styles, zoom and right-to-left are not saved.
 - Conditional formats, data validation and comments are preserved but not passed to Univer, so users do not see them while editing.
 - Pivot tables are never recomputed; Excel is told to refresh them when it opens the file.
 - `.xls`, encrypted and Strict OOXML files are not supported.

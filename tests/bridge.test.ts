@@ -238,6 +238,16 @@ describe('fromUniver: patch in place', () => {
     expect([back[0][1].v, back[0][2].v]).toEqual([2, 3])
   })
 
+  it("typing in a cell does not write Univer's default text colour", () => {
+    const f = buildXlsx({ sheets: [{ name: 'A', xml: '<sheetData><row r="1"><c r="A1"><v>1</v></c></row></sheetData>' }] })
+    const out = edit(f, (d) => {
+      Object.assign(cell(d, 0, 0)!, { v: 5, s: { cl: { rgb: '#1B1C1F' } } })
+      ;(sheet(d).cellData as any)[0][1] = { v: 2, t: 2, s: { bl: 1, cl: { rgb: '#1B1C1F' } } }
+    })
+    expect(partText(out, 'xl/styles.xml')).not.toContain('1B1C1F')
+    expect(partText(out, 'xl/worksheets/sheet1.xml')).toContain('<v>5</v>')
+  })
+
   it('blocks structural edits when ranges are referenced, allows them otherwise', () => {
     expect(() =>
       edit(richFixture(), (d) => {

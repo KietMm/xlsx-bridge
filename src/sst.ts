@@ -1,5 +1,5 @@
 /** Shared strings / inline rich text <-> Univer `p` (IDocumentData). */
-import { canon, fmtNum, normColor, normalizeStyle, type Styles } from './styles'
+import { UNIVER_DEFAULT_TEXT, canon, fmtNum, normColor, normalizeStyle, type Styles } from './styles'
 import type { IDocumentData } from './univer-types'
 import { decodeXstring, encodeXstring, escapeAttr, escapeText, parseDoc, type Elem } from './xml'
 
@@ -54,13 +54,20 @@ export function toDoc(rs: RichString, id: string): IDocumentData {
   return { id, documentStyle: {}, body: { dataStream: `${stream}\r\n`, textRuns, paragraphs } }
 }
 
+/** Run style without the editor's default text colour, which the user did not pick. */
+const runStyle = (ts: unknown) => {
+  const s = normalizeStyle(ts)
+  if (normColor(s.cl) === UNIVER_DEFAULT_TEXT) delete s.cl
+  return s
+}
+
 /** Univer document -> runs (normalised; adjacent equal styles merged). */
 export function fromDoc(p: unknown): RichString | undefined {
   const body = (p as IDocumentData | undefined)?.body
   if (!body || typeof body.dataStream !== 'string') return undefined
   const stream = body.dataStream.replace(/\r?\n$/, '')
   const cuts = (body.textRuns ?? [])
-    .map((tr) => ({ st: Math.max(0, tr.st | 0), ed: Math.min(stream.length, tr.ed | 0), style: normalizeStyle(tr.ts) }))
+    .map((tr) => ({ st: Math.max(0, tr.st | 0), ed: Math.min(stream.length, tr.ed | 0), style: runStyle(tr.ts) }))
     .filter((c) => c.st < c.ed)
     .sort((a, b) => a.st - b.st)
   const seg = (a: number, b: number) => stream.slice(a, b).replace(/\r/g, '\n')

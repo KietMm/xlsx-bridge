@@ -6,3 +6,4 @@ dist/
 # leftover of an earlier Rust prototype
 crates/
 target/
+.playwright-mcp/
