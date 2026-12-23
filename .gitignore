@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.tgz
+.DS_Store
+.env*
+# leftover of an earlier Rust prototype
+crates/
+target/

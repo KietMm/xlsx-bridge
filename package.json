@@ -1,0 +1,81 @@
+{
+  "name": "xlsx-bridge",
+  "version": "0.1.0",
+  "description": "Open .xlsx files in Univer and save by patching the original file, so charts, pivots, macros and everything else you did not edit survive.",
+  "keywords": [
+    "xlsx",
+    "excel",
+    "univer",
+    "spreadsheet",
+    "ooxml",
+    "roundtrip"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KietMm/xlsx-bridge.git"
+  },
+  "type": "module",
+  "sideEffects": [
+    "./dist/worker.js",
+    "./dist/worker.cjs"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./worker": {
+      "import": {
+        "types": "./dist/worker.d.ts",
+        "default": "./dist/worker.js"
+      },
+      "require": {
+        "types": "./dist/worker.d.cts",
+        "default": "./dist/worker.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "pnpm@11.3.0",
+  "scripts": {
+    "build": "tsup",
+    "prepare": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "fflate": "^0.8.4"
+  },
+  "peerDependencies": {
+    "@univerjs/core": "^1.6.0"
+  },
+  "peerDependenciesMeta": {
+    "@univerjs/core": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@univerjs/core": "1.6.3",
+    "exceljs": "4.4.0",
+    "tsup": "8.5.0",
+    "typescript": "5.9.3",
+    "vitest": "3.2.4"
+  }
+}
