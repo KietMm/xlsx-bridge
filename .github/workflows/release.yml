@@ -1,0 +1,25 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Tag must match package.json
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: npm pack
+      - run: gh release create "$GITHUB_REF_NAME" xlsx-bridge-*.tgz --verify-tag --title "$GITHUB_REF_NAME" --notes-file <(awk -v v="## ${GITHUB_REF_NAME#v}" 'index($0,"## ")==1{p=(index($0,v" ")==1);next} p' CHANGELOG.md)
+        env:
+          GH_TOKEN: ${{ github.token }}

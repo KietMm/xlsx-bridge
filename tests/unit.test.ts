@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { BRIDGE_VERSION } from '../src/inspect'
 import { describe, expect, it } from 'vitest'
 import { fromFile, isDynamic, parseA1, a1, colToLetters, shiftFormula, toFile } from '../src/formula'
 import { decodeXstring, encodeXstring, parseDoc } from '../src/xml'
@@ -169,4 +171,11 @@ describe('sheet scanner', () => {
     const cf = s.children[4]!
     expect(x.slice(cf.start, cf.end)).toMatch(/^<conditionalFormatting.*<\/conditionalFormatting>$/)
   })
+})
+
+it('BRIDGE_VERSION, package.json and CHANGELOG agree', () => {
+  const read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')
+  expect(BRIDGE_VERSION).toBe(JSON.parse(read('package.json')).version)
+  expect(read('CHANGELOG.md')).toContain(`## ${BRIDGE_VERSION} - `)
+  expect(read('README.md')).toContain(`/v${BRIDGE_VERSION}/xlsx-bridge-${BRIDGE_VERSION}.tgz`)
 })

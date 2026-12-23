@@ -12,13 +12,13 @@ Most libraries parse a workbook into their own model and write a new file from i
 
 ## Install
 
-Not on npm yet. Install from GitHub:
+Not on npm yet. Install a [released version](https://github.com/KietMm/xlsx-bridge/releases); the package is already built, so this works with npm, pnpm and yarn:
 
 ```sh
-npm install github:KietMm/xlsx-bridge
+npm install https://github.com/KietMm/xlsx-bridge/releases/download/v0.1.0/xlsx-bridge-0.1.0.tgz
 ```
 
-The package is built on install. pnpm blocks build scripts of git dependencies by default, so with pnpm you have to allow `xlsx-bridge` to run its build.
+For the latest unreleased code, use `npm install github:KietMm/xlsx-bridge`. That builds on install, which pnpm blocks for git dependencies unless you allow it.
 
 `@univerjs/core` is an optional peer dependency, used only for types. Tested with 1.6.3.
 
@@ -139,6 +139,11 @@ pnpm test
 pnpm typecheck
 pnpm build
 ```
+
+### Releasing
+
+1. Update `version` in `package.json`, `BRIDGE_VERSION` in `src/inspect.ts`, the install URL above and `CHANGELOG.md`.
+2. Commit, then `git tag vX.Y.Z && git push origin main vX.Y.Z`. The Release workflow tests, packs and publishes the GitHub release.
 
 ## License
 
